@@ -1,6 +1,6 @@
 # Bloquera
 
-Guías 3D para construir con bloques, capa a capa. 41 construcciones con visor 3D, plano de cada capa, lista de materiales y comandos para Minecraft Java.
+Guías 3D para construir con bloques, capa a capa. 43 construcciones con visor 3D, plano de cada capa, lista de materiales y comandos para Minecraft Java.
 
 Es una web estática: abre `index.html` desde cualquier servidor. No hay que compilar nada.
 

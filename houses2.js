@@ -87,6 +87,9 @@ BUILDS.splice(6,0,...H.map(([id,name,bio,mood,fn])=>build([id,name,'Casas avanza
 BUILDS.push(build(['drakkar','Drakkar vikingo','Costa','agua','imponente',g=>{
  const zc=25;for(let x=2;x<=15;x++){const w=x<4||x>13?1:2;for(let z=zc-w;z<=zc+w;z++)g.s(x,1,z,'dark');for(const s of[-1,1]){g.s(x,2,zc+s*w,'dark');if(x%2&&x>4&&x<14)g.s(x,2,zc+s*(w+1),x%4==1?'wred':'wyel')}}
  g.box(16,1,zc,16,5,zc,'dlog');g.s(17,5,zc,'dlog');g.s(17,6,zc,'gold');g.box(16,6,zc,16,6,zc,'dlog');g.box(1,1,zc,1,4,zc,'dlog');g.s(0,4,zc,'dlog');g.s(0,5,zc,'dlog');g.box(9,2,zc,9,11,zc,'slog');g.box(9,10,22,9,10,28,'slog');for(let z=22;z<=28;z++)g.box(10,5,z,10,10,z,z%2?'wool':'wred');}]));
+BUILDS.push(build(['muelle','Muelle sencillo','Costa','agua','acogedor',g=>{
+ g.box(1,2,0,3,2,11,'spruce');for(const z of[2,6,10])for(const x of[0,4]){g.box(x,0,z,x,3,z,'slog');if(z>2)g.s(x,4,z,'lamp')}
+ g.box(1,1,12,3,1,12,'bslab');g.s(1,3,11,'fence');g.s(3,3,11,'fence');g.s(3,3,8,'barrel')}],null));
 // El terreno no viene en la guía: dónde encaja cada una
-for(const[id,t]of[['acantilado','Apoya la parte de atrás en un barranco de 9 bloques de alto: la entrada de arriba queda a ras del borde y el piso de abajo, excavado en la roca.'],['lago','Pensada para la orilla: los pilotes van dentro del agua.'],['drakkar','La primera capa va a ras del agua.']])BUILDS.find(b=>b.id==id).note=t;
+for(const[id,t]of[['acantilado','Apoya la parte de atrás en un barranco de 9 bloques de alto: la entrada de arriba queda a ras del borde y el piso de abajo, excavado en la roca.'],['lago','Pensada para la orilla: los pilotes van dentro del agua.'],['drakkar','La primera capa va a ras del agua.'],['muelle','Sin redstone: solo madera y faroles. Los postes van dentro del agua; alárgalos hasta el fondo.']])BUILDS.find(b=>b.id==id).note=t;
 }

@@ -18,6 +18,10 @@ const lv='lev@f',L=[
  for(const[x,z]of[[5,17],[10,17],[1,18],[14,18],[1,22],[14,22]]){g.box(x,3,z,x,4,z,'fence');g.s(x,5,z,'rlamp');g.s(x,6,z,'sens')}
  for(let z=19;z<22;z++){g.s(1,3,z,'fence');g.s(14,3,z,'fence')}g.box(7,1,23,8,1,23,'bslab');g.box(12,3,19,13,3,19,'barrel');g.s(13,4,19,'barrel');g.s(2,3,19,'chest@s')},
  [{on:'Sacar la pasarela',off:'Esconder la pasarela',act:[[6,3,5]]},{on:'Hacer de noche',off:'Hacer de día',night:1,act:[[5,17],[10,17],[1,18],[14,18],[1,22],[14,22]].map(([x,z])=>[x,6,z])}]],
+['mmuelle2','Muelle sencillo con pasarela','Una palanca saca la pasarela o la esconde para que nadie entre al muelle. Los postes van dentro del agua; alárgalos hasta el fondo.',g=>{
+ g.box(4,2,5,11,2,8,'spruce');g.box(6,2,13,9,2,19,'spruce');for(const[x,z]of[[4,8],[11,8],[6,13],[9,13],[6,19],[9,19]])g.box(x,0,z,x,1,z,'slog');
+ g.bridge(7,2,9,4,'oak','spruce','spruce');for(const x of[6,9]){g.box(x,3,8,x,3,13,'fence');g.s(x,3,19,'fence');g.s(x,4,19,'lamp')}},
+ [{on:'Sacar la pasarela',off:'Esconder la pasarela',act:[[6,3,5]]}]],
 ['mhorno','Horno automático','Arriba, lo que quieres fundir; detrás, el carbón; delante y abajo sale el resultado. Repítelo al lado tantas veces como quieras.',g=>{g.box(0,0,0,2,0,3,'stone');g.s(1,1,1,'hop@s');g.s(1,1,2,'chest@s');g.s(1,2,1,'oven@s');g.s(1,3,1,'hop@d');g.s(1,4,1,'chest@s');g.s(1,1,0,'sbrick');g.s(1,2,0,'hop@s');g.s(1,3,0,'chest@s')},null],
 ['mcana','Granja de caña automática','Ocho cañas en fila. El observador ve crecer la caña, el pistón la corta y el agua la lleva al cofre.',g=>{g.box(0,0,0,9,0,5,'stone');g.box(0,1,0,9,1,5,'stone');for(let i=0;i<8;i++){const x=1+i;g.box(x,2,0,x,3,0,'sbrick');g.s(x,4,0,'dust');g.s(x,2,1,'sbrick');g.s(x,3,1,'pis@s');g.s(x,4,1,'obs@s');g.s(x,1,2,'dirt');g.box(x,2,2,x,4,2,'cane');g.s(x,1,3,i?'flow@'+i:'src')}g.s(8,0,3,'hop@s');g.s(8,0,4,'hop@s');g.box(8,0,5,8,1,5);g.s(8,0,5,'chest@s')},[{on:'Cosechar',once:1,act:[1,2,3,4,5,6,7,8].map(x=>[x,4,1])}]]];
 const N={puerta:'mpuerta',biblioteca:'mpuerta',montana:'mpuerta',canon:'mpuente',fortaleza:'mporton',fundicion:'mhorno',cana:'mcana'};
