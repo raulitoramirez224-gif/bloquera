@@ -26,7 +26,7 @@ header img{width:30px;height:30px;image-rendering:pixelated;border-radius:4px}
 .hero{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:24px;padding-bottom:24px}
 .intro{padding-top:20px}.intro p{margin-top:12px;max-width:38ch}
 .view{grid-column:2;grid-row:1/3;position:relative;height:clamp(440px,68vh,680px)}
-#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}#gl:active{cursor:grabbing}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}#gl:active{cursor:grabbing}#dim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cam{position:absolute;right:0;top:12px;display:grid;gap:8px}.cam button{width:44px;padding:0;font-size:20px;line-height:1}
 .fx{position:absolute;left:0;top:12px;right:52px;gap:6px}.fx button{padding:0 12px}
 #inicio[data-h=dia]{color-scheme:light}#inicio[data-h=noche]{color-scheme:dark}#inicio[data-h=tarde]{color-scheme:dark;--sky:#43306b;--low:#ff9d6b;background:linear-gradient(#43306b,#6b3f74 45%,#ff9d6b)}
@@ -41,7 +41,7 @@ button:disabled{opacity:.45;cursor:default}input[type=range]{display:block;width
 .work{background:var(--paper);color:var(--pink);padding-block:36px 48px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:20px}
 .cols>div{display:flex;flex-direction:column;gap:14px}.work button,.work .mat{background:transparent}.work [aria-pressed=true]{background:var(--pink);color:var(--paper);border-color:var(--pink)}.work button{border-color:color-mix(in srgb,var(--pink) 35%,transparent)}
-#plan{width:100%;max-height:540px;object-fit:contain;object-position:left top;image-rendering:pixelated;display:block}
+#plan{max-width:100%;image-rendering:pixelated;display:block}
 #hint{min-height:24px}
 .mat{list-style:none;margin:0;padding:0}.mat label{display:grid;grid-template-columns:24px 34px 1fr auto;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--pink) 20%,transparent);cursor:pointer}
 .mat img{width:34px;height:34px;image-rendering:pixelated}.mat input{width:20px;height:20px;accent-color:var(--hot)}.mat span:last-child{text-align:right;font-variant-numeric:tabular-nums}.mat small{display:block;font-size:13px}.mat :checked~span{text-decoration:line-through;opacity:.65}
@@ -71,8 +71,8 @@ footer{background:#15171b;color:#e6e8ec;padding-block:32px}footer .in{display:fl
 <header><b><img id="logo" alt="">Bloquera</b><a href="#catalogo">Catálogo</a><a href="#redstone">Redstone</a><a href="#quiz">Quiz</a><a href="#ayuda">Ayuda</a></header>
 <main class="hero">
 <div class="intro"><h1>Construye en 3D, capa a capa</h1><p>Gira el modelo, sube de capa y coloca cada bloque donde toca.</p></div>
-<div class="view"><canvas id="gl" aria-label="Modelo 3D de la construcción elegida. Arrastra para girarlo."></canvas><p id="no3d" hidden>Tu navegador no puede mostrar el modelo 3D. El plano por capas y los materiales sí funcionan, justo debajo.</p>
-<div class="fx row"><button data-hour="dia">Día</button><button data-hour="tarde">Atardecer</button><button data-hour="noche">Noche</button><button id="fx">Shaders</button></div>
+<div class="view"><canvas id="gl" aria-label="Modelo 3D de la construcción elegida. Arrastra para girarlo."></canvas><canvas id="dim" aria-hidden="true"></canvas><p id="no3d" hidden>Tu navegador no puede mostrar el modelo 3D. El plano por capas y los materiales sí funcionan, justo debajo.</p>
+<div class="fx row"><button data-hour="dia">Día</button><button data-hour="tarde">Atardecer</button><button data-hour="noche">Noche</button><button id="fx">Shaders</button><button id="dims">Medidas</button></div>
 <div class="cam"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="rl" aria-label="Girar a la izquierda">↺</button><button id="rr" aria-label="Girar a la derecha">↻</button></div></div>
 <section class="ctl" aria-label="Controles de la guía"><div><h2 id="name"></h2><p id="meta"></p><p id="note" hidden></p></div>
 <div class="row" id="mech" hidden></div>
@@ -96,6 +96,7 @@ footer{background:#15171b;color:#e6e8ec;padding-block:32px}footer .in{display:fl
 <details><summary>¿Los mecanismos de redstone funcionan de verdad?</summary><p>Cada circuito se ha probado en el simulador de Bloquera, que sigue las reglas de Minecraft Java: señal, repetidores, antorchas y pistones. No se han probado dentro del juego, así que monta primero el mecanismo en un mundo creativo. En las construcciones completas, las tres primeras capas van bajo tierra. En Bedrock los pistones responden de otra forma y puede que haya que cambiar algo.</p></details>
 <details><summary>¿Y en Bedrock?</summary><p>El plano y la lista de materiales sirven igual. Los comandos están escritos para Java y algunos nombres de bloque cambian en Bedrock.</p></details>
 <details><summary>El modelo va lento, ¿qué hago?</summary><p>Pulsa Shaders para quitar las sombras, los reflejos y el movimiento. Las guías funcionan igual.</p></details>
+<details><summary>¿Qué son los números del borde?</summary><p>Cuentan los bloques: 1 es el primero, 2 el segundo y así hasta el final. En el modelo miden el ancho, el fondo y el alto; en el plano, las columnas y las filas, con los mismos números. Si la construcción es muy grande salen de 2 en 2, de 5 en 5 o más; acércate para verlos todos. El botón Medidas los quita del modelo.</p></details>
 <details><summary>¿Cómo muevo el modelo?</summary><p>Arrastra para girar. Para acercarte usa los botones, pellizca con dos dedos o usa la rueda del ratón con Ctrl pulsado.</p></details></div></div></div></section>
 <div class="strip" id="sb"></div>
 <footer><div class="in"><b>Bloquera</b><p>Construcciones y texturas propias, generadas por código. Proyecto independiente, sin relación con Mojang Studios ni Microsoft. Minecraft es una marca de Mojang Studios.</p></div></footer>

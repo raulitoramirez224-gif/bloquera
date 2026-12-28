@@ -38,12 +38,14 @@ const tally=v=>{const c={};v.forEach(p=>{let[k,w]=p[3].split('@');k=ALIAS[k]??k;
 const stacks=n=>{const s=n/64|0,r=n%64;return s?`${s} × 64${r?' + '+r:''}`:''};
 const mats=()=>tally(mLay?B.v.filter(p=>p[1]==lay-1):B.v);
 const drawMat=()=>{const d=S.done[B.id]||[];$('mat').innerHTML=mats().map(([k,n])=>`<li><label><input type="checkbox" data-k="${k}" ${d.includes(k)?'checked':''}><img src="${TEX[k].url}" alt=""><span>${BLOCKS[k][0]}</span><span>${nf(n)}<small>${stacks(n)}</small></span></label></li>`).join('')};
-const cell=32,drawPlan=()=>{const c=$('plan'),w=B.X[1]-B.X[0]+1,h=B.Z[1]-B.Z[0]+1;c.width=w*cell;c.height=h*cell;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-for(const now of[0,1]){if(now){x.globalAlpha=.78;x.fillStyle=getComputedStyle(document.querySelector('.work')).backgroundColor;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1}for(const p of B.v)if(now?p[1]==lay-1:p[1]<lay-1){const s=BLOCKS[p[3]][4],i=s=='f'||s=='l'?8:0;x.drawImage(TEX[p[3]].top,(p[0]-B.X[0])*cell+i,(p[2]-B.Z[0])*cell+i,cell-2*i,cell-2*i)}}
-x.globalAlpha=.28;x.strokeStyle='#000';x.lineWidth=1;x.beginPath();for(let i=0;i<=w;i++){x.moveTo(i*cell+.5,0);x.lineTo(i*cell+.5,c.height)}for(let i=0;i<=h;i++){x.moveTo(0,i*cell+.5);x.lineTo(c.width,i*cell+.5)}x.stroke()};
+// El plano lleva los números de columna y fila en el margen; mg es ese margen y cell el lado de cada casilla
+let cell=32,mg=0;const drawPlan=()=>{const c=$('plan'),w=B.X[1]-B.X[0]+1,h=B.Z[1]-B.Z[0]+1,r=Math.min(devicePixelRatio||1,2),W=c.parentNode.clientWidth||400;mg=24*r|0;cell=Math.max(4,Math.floor(Math.min((W*r-mg-9*r)/w,(540*r-mg)/h,64*r)));c.width=w*cell+mg+(cell<18*r?9*r|0:0);c.height=h*cell+mg;c.style.width=c.width/r+'px';const x=c.getContext('2d'),fg=getComputedStyle(document.querySelector('.work')).color;x.imageSmoothingEnabled=false;
+x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`500 ${11.5*r}px Rubik,sans-serif`;const num=(n,k,f)=>{const s=[1,2,5,10].find(s=>cell*s>=k*r)||20;for(let i=1;i<=n;i++)if(i==1||i==n||i%s==0&&n-i>=s*.7&&i-1>=s*.7)f(i,(i-.5)*cell+mg)};num(w,18,(i,p)=>x.fillText(i,p,mg/2));num(h,14,(i,p)=>x.fillText(i,mg/2,p));x.translate(mg,mg);
+for(const now of[0,1]){if(now){x.globalAlpha=.78;x.fillStyle=getComputedStyle(document.querySelector('.work')).backgroundColor;x.fillRect(0,0,w*cell,h*cell);x.globalAlpha=1}for(const p of B.v)if(now?p[1]==lay-1:p[1]<lay-1){const s=BLOCKS[p[3]][4],i=s=='f'||s=='l'?8:0;x.drawImage(TEX[p[3]].top,(p[0]-B.X[0])*cell+i,(p[2]-B.Z[0])*cell+i,cell-2*i,cell-2*i)}}
+x.globalAlpha=.28;x.strokeStyle='#000';x.lineWidth=1;x.beginPath();for(let i=0;i<=w;i++){x.moveTo(i*cell-.5,0);x.lineTo(i*cell-.5,h*cell)}for(let i=0;i<=h;i++){x.moveTo(0,i*cell-.5);x.lineTo(w*cell,i*cell-.5)}x.stroke()};
 const HINT='Toca una casilla para saber qué bloque lleva. En tenue, lo que ya está debajo. El borde inferior es la fachada.';
 // ---- Redstone: el simulador mueve el modelo cuando se ve entero
-const model=()=>{if(!B.rs||lay<B.h||solo)return B;if(!live){sim=RS.sim(B.v);const f=sim.run();live=f?.at(-1)||B.v}return{...B,v:cut?live.filter(p=>p[1]<=cut[0]&&p[2]<=cut[1]):live}};
+const model=()=>{if(!B.rs||lay<B.h||solo)return B;if(!live){sim=RS.sim(B.v);const f=sim.run();live=f?.at(-1)||B.v}return{...B,cut,v:cut?live.filter(p=>p[1]<=cut[0]&&p[2]<=cut[1]):live}};
 const shown=b=>b.rs?{...b,v:b.live||=RS.sim(b.v).run()?.at(-1)||b.v}:b;
 const mech=()=>{const m=$('mech');m.hidden=!B.rs&&!B.mini;$('note').textContent=B.note||'';$('note').hidden=!B.note;m.innerHTML=(B.rs||[]).map((r,i)=>`<button class="red" data-m="${i}">${on[i]?r.off:r.on}</button>`).join('')+(cut?'<button data-m="all">Ver entera</button>':'')+(B.mini?`<button data-open="${B.mini}">Solo el mecanismo</button>`:'')};
 const reset=()=>{clearTimeout(busy);busy=0;sim=live=cut=null;force='';on=[]};
@@ -59,7 +61,7 @@ $('solo').onclick=e=>{solo=!solo;e.target.setAttribute('aria-pressed',solo);show
 $('play').onclick=()=>{if(timer)return stop();if(lay>=B.h)go(1);$('play').textContent='Pausar';timer=setInterval(()=>{go(lay+1);if(lay>=B.h)stop()},650)};
 const setM=v=>{mLay=v;$('mLay').setAttribute('aria-pressed',v);$('mAll').setAttribute('aria-pressed',!v);drawMat()};$('mAll').onclick=()=>setM(false);$('mLay').onclick=()=>setM(true);
 $('mat').onchange=e=>{const k=e.target.dataset.k,d=new Set(S.done[B.id]);e.target.checked?d.add(k):d.delete(k);S.done[B.id]=[...d];save()};
-const at=e=>{const c=$('plan'),r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),x=Math.floor((e.clientX-r.left)/s/cell),z=Math.floor((e.clientY-r.top)/s/cell),p=B.v.find(p=>p[1]==lay-1&&p[0]-B.X[0]==x&&p[2]-B.Z[0]==z);$('hint').textContent=x*cell>=c.width||z*cell>=c.height||x<0||z<0?HINT:`Columna ${x+1}, fila ${z+1}: ${p?BLOCKS[p[3]][0]:'vacío'}`};
+const at=e=>{const c=$('plan'),r=c.getBoundingClientRect(),s=r.width/c.width,x=Math.floor(((e.clientX-r.left)/s-mg)/cell),z=Math.floor(((e.clientY-r.top)/s-mg)/cell),p=B.v.find(p=>p[1]==lay-1&&p[0]-B.X[0]==x&&p[2]-B.Z[0]==z);$('hint').textContent=x>B.X[1]-B.X[0]||z>B.Z[1]-B.Z[0]||x<0||z<0?HINT:`Columna ${x+1}, fila ${z+1}: ${p?BLOCKS[p[3]][0]:'vacío'}`};
 $('plan').onpointermove=at;$('plan').onpointerdown=at;
 // Lo que se apoya en otro bloque se coloca al final
 const LATE=/^(dust|rt|rep|lev|plate|cane|flower|tulip|corn|wheat|door|rug|tatami|lamp$|lamp@|src|flow)/;
@@ -75,8 +77,8 @@ cv.addEventListener('wheel',e=>{if(!e.ctrlKey||!G)return;e.preventDefault();G.zo
 $('zin').onclick=()=>G.zoom(1.25);$('zout').onclick=()=>G.zoom(.8);$('rl').onclick=()=>G.turn(-.5,0);$('rr').onclick=()=>G.turn(.5,0);
 // ---- Hora del día y shaders
 const night=()=>getComputedStyle(document.documentElement).colorScheme=='dark'||(document.documentElement.dataset.theme!='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
-const setFx=()=>{const h=force||S.hour||(night()?'noche':'dia'),on=S.fx!==false;$('inicio').dataset.h=h;document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hour==h));$('fx').setAttribute('aria-pressed',on);if(G){G.hour(h);G.fx(on)}};
-document.querySelector('.fx').onclick=e=>{const h=e.target.dataset.hour;if(h){S.hour=h;force=''}else if(e.target.id=='fx')S.fx=S.fx===false;else return;save();setFx()};
+const setFx=()=>{const h=force||S.hour||(night()?'noche':'dia'),on=S.fx!==false;$('inicio').dataset.h=h;document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hour==h));$('fx').setAttribute('aria-pressed',on);const dm=S.dim!==false;$('dims').setAttribute('aria-pressed',dm);if(G){G.hour(h);G.fx(on);G.dims(dm,getComputedStyle($('inicio')).color,{dia:'#ffffffe0',tarde:'#2b1a45e0',noche:'#0b1838e0'}[h])}};
+document.querySelector('.fx').onclick=e=>{const h=e.target.dataset.hour;if(h){S.hour=h;force=''}else if(e.target.id=='fx')S.fx=S.fx===false;else if(e.target.id=='dims')S.dim=S.dim===false;else return;save();setFx()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setFx);const mo=new MutationObserver(setFx);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // ---- Catálogo
 let cat='Todas',onlyFav=false;const cats=['Todas',...new Set(BUILDS.map(b=>b.cat))],norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -103,4 +105,5 @@ boot(hot?.data);hot?.ready?.(d=>d?.q!=null&&boot(d));
 setTimeout(paint,60);
 addEventListener('hashchange',()=>{const b=BUILDS.find(b=>b.id==location.hash.slice(1));if(b)open(b.id)});
 if(G){const ro=new ResizeObserver(()=>G.fit());ro.observe($('gl').parentNode)}
+let pw=0;new ResizeObserver(e=>{const w=e[0].contentRect.width|0;if(w!=pw){pw=w;drawPlan()}}).observe($('plan').parentNode);document.fonts?.ready.then(()=>{drawPlan();setFx()});
 }

@@ -62,13 +62,28 @@ const light=()=>{const o=HOURS[hour],c=mid(cur),R=rad(cur)+1,d=new T.Vector3(...
  sun.color.setHex(o.s).convertSRGBToLinear();sun.intensity=o.si*k;hemi.color.setHex(o.h).convertSRGBToLinear();hemi.groundColor.setHex(o.g).convertSRGBToLinear();hemi.intensity=o.hi*(fx?1:1.7);ren.toneMappingExposure=o.e;
  U.uWarm.value=o.w;U.uGlow.value=fx?{dia:0,tarde:.55,noche:1}[hour]:0;U.uSky.value.setHex(o.r).convertSRGBToLinear();U.uFx.value=fx?1:0;halo.opacity=fx?{dia:0,tarde:.35,noche:.8}[hour]:0;
  sun.target.position.set(...c);sun.position.set(...c).addScaledVector(d,R*2);const s=sun.shadow.camera;s.left=s.bottom=-R;s.right=s.top=R;s.near=.5;s.far=R*4;s.updateProjectionMatrix();sun.castShadow=fx;ren.shadowMap.needsUpdate=true};
-const draw=(a=yaw,e=pitch,z=zoom)=>{if(!cur)return;const c=foc||mid(cur),R=rad(cur),f=cam.fov*Math.PI/360,d=R/Math.sin(Math.min(f,Math.atan(Math.tan(f)*cam.aspect)))*1.01/z;
- cam.position.set(c[0]+d*Math.sin(a)*Math.cos(e),c[1]+d*Math.sin(e),c[2]+d*Math.cos(a)*Math.cos(e));cam.lookAt(...c);ren.render(scene,cam)};
+// ---- Medidas: numera los bloques a lo ancho, al fondo y a lo alto, por el lado que mira a la cámara
+let dims=true,ink='#10243b',edge='#fff',mini=false,drawn='';const dc=document.getElementById('dim'),dx2=dc.getContext('2d');
+const rule=()=>{const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,2),[b,lay,solo]=last,key=[dims,ink,yaw,pitch,zoom,foc,b.id,lay,solo,b.cut,w,h].join();if(key==drawn)return;drawn=key;
+ if(dc.width!=w*r|0||dc.height!=h*r|0){dc.width=w*r;dc.height=h*r}const x=dx2;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);if(!dims)return;
+ const V=new T.Vector3(),P=(a,c,d)=>{V.set(a,c,d).project(cam);return[(V.x+1)/2*w,(1-V.y)/2*h]},X0=b.X[0],X1=b.X[1],Z0=b.Z[0],Z1=Math.min(b.Z[1],b.cut?b.cut[1]:1e9),y0=(solo?lay-1:0)-.5,H=Math.min(b.h,b.cut?b.cut[0]+1:1e9);
+ const zf=Math.cos(yaw)>=0,xf=Math.sin(yaw)>=0,zn=zf?Z1+.5:Z0-.5,xn=xf?X1+.5:X0-.5,zs=zf?Z0-.5:Z1+.5,xs=xf?X0-.5:X1+.5;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ const text=(t,p,big,col)=>{x.font=`${big?700:500} ${big?13:11.5}px Rubik,sans-serif`;x.lineWidth=3.5;x.strokeStyle=edge;x.strokeText(t,...p);x.fillStyle=col||ink;x.fillText(t,...p)};
+ // at(i): borde entre bloques; out: hacia dónde queda el número
+ const axis=(n,at,out,name,mark)=>{const a=at(0),z=at(n);let o=out;if(!o){const m=at(n/2),q=at(n/2,1),l=Math.hypot(q[0]-m[0],q[1]-m[1])||1;o=[(q[0]-m[0])/l,(q[1]-m[1])/l]}
+  const gap=Math.min(...[[0,1],[n-1,n]].map(([i,j])=>{const p=at(i),q=at(j);return Math.hypot(p[0]-q[0],p[1]-q[1])})),need=out?12:n>9?14:11,st=[1,2,5,10,20].find(s=>gap*s>=need)||50;
+  x.beginPath();x.moveTo(...a);x.lineTo(...z);for(let i=0;i<=n;i++)if(gap>4||i%5==0||i==n){const p=at(i);x.moveTo(...p);x.lineTo(p[0]+o[0]*5,p[1]+o[1]*5)}x.lineWidth=3.5;x.strokeStyle=edge;x.stroke();x.lineWidth=1.3;x.strokeStyle=ink;x.stroke();
+  for(let i=1;i<=n;i++){const end=i==1||i==n||i==mark;if(!end&&(i%st||n-i<st*.7||i-1<st*.7||mark&&Math.abs(i-mark)<st*.7))continue;if(mark&&i!=mark&&Math.abs(i-mark)*gap<need)continue;const p=at(i-.5);text(i,[p[0]+o[0]*15,p[1]+o[1]*15],i==mark,i==mark&&(edge[1]=='f'?'#d8370f':'#ff9a6b'))}
+  const m=out?at(n):at(n/2),s=`${name} ${n}`;x.font='700 13px Rubik,sans-serif';const hw=x.measureText(s).width/2,d=27+hw*Math.abs(o[0])+8*Math.abs(o[1]);text(s,out?[Math.max(hw+3,m[0]-4),m[1]-16]:[Math.max(hw+3,Math.min(w-hw-3,m[0]+o[0]*d)),Math.min(h-9,m[1]+o[1]*d)],1)};
+ axis(X1-X0+1,(i,q=0)=>P(X0-.5+i,y0,zn+(zf?q:-q)),null,'Ancho');if(Z1==b.Z[1])axis(Z1-Z0+1,(i,q=0)=>P(xn+(xf?q:-q),y0,Z0-.5+i),null,'Fondo');
+ if(!solo){const k=P(xs,0,zn)[0]<P(xn,0,zs)[0]?[xs,zn]:[xn,zs];axis(H,i=>P(k[0],i-.5,k[1]),[-1,0],'Alto',lay<b.h?lay:0)}};
+const draw=(a=yaw,e=pitch,z=zoom)=>{if(!cur)return;const c=foc||mid(cur),R=rad(cur),f=cam.fov*Math.PI/360,d=R/Math.sin(Math.min(f,Math.atan(Math.tan(f)*cam.aspect)))*(dims&&!foc&&!mini?cv.clientWidth<480?1.25:1.1:1.01)/z;
+ cam.position.set(c[0]+d*Math.sin(a)*Math.cos(e),c[1]+d*Math.sin(e),c[2]+d*Math.cos(a)*Math.cos(e));cam.lookAt(...c);ren.render(scene,cam);if(!mini)rule()};
 const size=(w,h,r)=>{ren.setPixelRatio(r);ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 const fit=()=>{const e=cv.parentNode;size(e.clientWidth,e.clientHeight,Math.min(devicePixelRatio||1,2));draw()};
 // Miniatura: dibuja de día en el mismo lienzo y devuelve el visor a como estaba, todo antes de que se pinte
-const thumb=b=>{const k=last,h=hour,f=fx,p=foc;foc=null;hour='dia';fx=true;size(520,390,1);fill(b,b.h);draw(.62,.45,1);const u=cv.toDataURL('image/png');hour=h;fx=f;foc=p;if(k.length)fill(...k);fit();return u};
+const thumb=b=>{mini=true;const k=last,h=hour,f=fx,p=foc;foc=null;hour='dia';fx=true;size(520,390,1);fill(b,b.h);draw(.62,.45,1);const u=cv.toDataURL('image/png');hour=h;fx=f;foc=p;if(k.length)fill(...k);mini=false;fit();return u};
 // ---- Movimiento de agua y hojas: solo con el visor a la vista
 let seen=true,prev=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe(cv);
 const tick=t=>{requestAnimationFrame(tick);if(!fx||!seen||document.hidden||calm.matches||t-prev<32)return;U.uT.value+=Math.min(.1,(t-prev)/1000);prev=t;draw()};requestAnimationFrame(tick);
-return{fill,draw,fit,thumb,turn(dx,dy){yaw+=dx;pitch=Math.max(.05,Math.min(1.5,pitch+dy));draw()},look(c){if(c){foc=c[0];zoom=c[1];yaw=c[2];pitch=c[3]}else if(foc){foc=null;zoom=1;yaw=.62;pitch=.5}},zoom(f){if(foc&&zoom*f<1.25)foc=null;zoom=Math.max(.6,Math.min(4,zoom*f));draw()},hour(h){hour=HOURS[h]?h:'dia';if(cur){light();draw()}},fx(v){fx=v;if(cur){fill(...last);draw()}}}}catch(e){console.warn(e);return null}};
+return{fill,draw,fit,thumb,dims(v,i,e){dims=v;ink=i;edge=e;draw()},turn(dx,dy){yaw+=dx;pitch=Math.max(.05,Math.min(1.5,pitch+dy));draw()},look(c){if(c){foc=c[0];zoom=c[1];yaw=c[2];pitch=c[3]}else if(foc){foc=null;zoom=1;yaw=.62;pitch=.5}},zoom(f){if(foc&&zoom*f<1.25)foc=null;zoom=Math.max(.6,Math.min(4,zoom*f));draw()},hour(h){hour=HOURS[h]?h:'dia';if(cur){light();draw()}},fx(v){fx=v;if(cur){fill(...last);draw()}}}}catch(e){console.warn(e);return null}};
