@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Bloquera: guías 3D para construir capa a capa</title>
-<meta name="description" content="29 construcciones de bloques, con puertas y granjas de redstone que se mueven, con guía 3D capa a capa, plano de cada capa, lista de materiales y comandos para Minecraft Java. Gratis y sin registro.">
+<meta name="description" content="40 construcciones de bloques, con puertas y granjas de redstone que se mueven, con guía 3D capa a capa, plano de cada capa, lista de materiales y comandos para Minecraft Java. Gratis y sin registro.">
 <link rel="canonical" href="https://raulitoramirez224-gif.github.io/bloquera/"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://raulitoramirez224-gif.github.io/bloquera/"><meta property="og:title" content="Bloquera: guías 3D para construir capa a capa"><meta property="og:description" content="Gira el modelo, sube de capa y coloca cada bloque donde toca."><meta property="og:image" content="https://raulitoramirez224-gif.github.io/bloquera/portada.jpg"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,7 +55,7 @@ button:disabled{opacity:.45;cursor:default}input[type=range]{display:block;width
 .b .tx{display:block;padding:14px 16px 16px}.b .tx b{display:block;font-size:19px}.b .tx span{font-size:14px}
 .fav{position:absolute;right:10px;top:10px;width:44px;padding:0;display:grid;place-items:center}.fav svg{width:22px;fill:none;stroke:currentColor;stroke-width:2}.fav[aria-pressed=true]{background:var(--card);color:var(--hot);border-color:var(--hot)}.fav[aria-pressed=true] svg{fill:currentColor}
 .red{background:#b3200f;border-color:#ff5a30;color:#fff;font-weight:700;flex:1 1 auto}#note{margin-top:8px;font-size:15px}
-.rs{background:#240a08;color:#ffece6;padding-block:44px 56px;border-top:6px solid #ff2a12}.rs h2+p{margin-top:10px;max-width:60ch}#rsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:24px}@media(min-width:821px){#rsg article:first-child{grid-column:1/-1}#rsg article:first-child>button{display:grid;grid-template-columns:1.5fr 1fr;align-items:center}#rsg article:first-child .pic{aspect-ratio:2}#rsg article:first-child .tx{padding:28px}#rsg article:first-child b{font-size:28px;line-height:1.15;margin-bottom:8px}}#rsg .tx span{display:block;font-size:15px}#rsg .tx .sz{font-size:14px;margin-top:6px;opacity:.8}
+.rs{background:#240a08;color:#ffece6;padding-block:44px 56px;border-top:6px solid #ff2a12}.rs h2+p{margin-top:10px;max-width:60ch}.rs h3{font-size:24px;margin-top:36px}.rs h3+p{margin-top:6px}#rsb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin-top:18px}#rsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:24px}@media(min-width:821px){#rsg article:first-child{grid-column:1/-1}#rsg article:first-child>button{display:grid;grid-template-columns:1.5fr 1fr;align-items:center}#rsg article:first-child .pic{aspect-ratio:2}#rsg article:first-child .tx{padding:28px}#rsg article:first-child b{font-size:28px;line-height:1.15;margin-bottom:8px}}#rsb .tx span,#rsg .tx span{display:block;font-size:15px}#rsb .tx .sz,#rsg .tx .sz{font-size:14px;margin-top:6px;opacity:.8}
 .stone{background:var(--stone);color:#fff;padding-block:44px 56px}
 .quiz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
 fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:700;padding:0;margin-bottom:8px}
@@ -87,13 +87,13 @@ footer{background:#15171b;color:#e6e8ec;padding-block:32px}footer .in{display:fl
 <section class="dirt" id="catalogo"><div class="in"><div class="top"><h2>Elige qué construir</h2><span id="count" role="status"></span></div>
 <div class="row bar"><input type="search" id="q" placeholder="Buscar por nombre o bloque" aria-label="Buscar"><select id="dif" aria-label="Dificultad"><option value="">Cualquier dificultad</option><option>Fácil</option><option>Media</option><option>Difícil</option><option>Experto</option></select><select id="sort" aria-label="Orden"><option value="">Orden del catálogo</option><option value="up">Menos bloques primero</option><option value="down">Más bloques primero</option></select><button id="fav" aria-pressed="false">Favoritas</button><button id="rnd">Al azar</button></div>
 <div class="row bar" id="cats"></div><div id="grid"></div></div></section>
-<section class="rs" id="redstone"><div class="in"><h2>Redstone que se mueve</h2><p>Puertas ocultas, un portón, puentes que se esconden y fábricas enormes. Abre una y pulsa su botón rojo: verás el mecanismo por dentro mientras funciona.</p><div id="rsg"></div></div></section>
+<section class="rs" id="redstone"><div class="in"><h2>Redstone que se mueve</h2><p>Puertas ocultas, un portón, puentes que se esconden y fábricas enormes. Abre una y pulsa su botón rojo: verás el mecanismo por dentro mientras funciona.</p><h3>Lo básico: solo el mecanismo</h3><p>Sin casa alrededor, para montarlo al aire libre o dentro de lo que ya tengas.</p><div id="rsb"></div><h3>Construcciones completas</h3><div id="rsg"></div></div></section>
 <div class="strip" id="sd"></div>
 <section class="stone"><div class="in"><div class="quiz" id="quiz"><div><h2>¿No sabes cuál hacer?</h2><form id="qz"></form></div><div id="res" aria-live="polite"></div></div>
 <div class="faq" id="ayuda"><h2>Ayuda</h2><div>
 <details open><summary>¿Cómo sigo una guía?</summary><p>Empieza en la capa 1, que es el suelo. Copia el plano en tu mundo, pulsa Siguiente y repite. La capa actual se ve con todo su color y las anteriores algo más oscuras. Tu capa se guarda en este navegador.</p></details>
 <details><summary>¿Para qué sirven los comandos?</summary><p>Son órdenes fill y setblock de Minecraft Java. Pégalas en un archivo .mcfunction de un paquete de datos y la construcción aparecerá junto a ti. Pruébalo antes en una copia de tu mundo, porque sustituye los bloques que haya en ese lugar.</p></details>
-<details><summary>¿Los mecanismos de redstone funcionan de verdad?</summary><p>Cada circuito se ha probado en el simulador de Bloquera, que sigue las reglas de Minecraft Java: señal, repetidores, antorchas y pistones. No se han probado dentro del juego, así que monta primero el mecanismo en un mundo creativo. Las tres primeras capas van bajo tierra. En Bedrock los pistones responden de otra forma y puede que haya que cambiar algo.</p></details>
+<details><summary>¿Los mecanismos de redstone funcionan de verdad?</summary><p>Cada circuito se ha probado en el simulador de Bloquera, que sigue las reglas de Minecraft Java: señal, repetidores, antorchas y pistones. No se han probado dentro del juego, así que monta primero el mecanismo en un mundo creativo. En las construcciones completas, las tres primeras capas van bajo tierra. En Bedrock los pistones responden de otra forma y puede que haya que cambiar algo.</p></details>
 <details><summary>¿Y en Bedrock?</summary><p>El plano y la lista de materiales sirven igual. Los comandos están escritos para Java y algunos nombres de bloque cambian en Bedrock.</p></details>
 <details><summary>El modelo va lento, ¿qué hago?</summary><p>Pulsa Shaders para quitar las sombras, los reflejos y el movimiento. Las guías funcionan igual.</p></details>
 <details><summary>¿Cómo muevo el modelo?</summary><p>Arrastra para girar. Para acercarte usa los botones, pellizca con dos dedos o usa la rueda del ratón con Ctrl pulsado.</p></details></div></div></div></section>
@@ -105,6 +105,7 @@ footer{background:#15171b;color:#e6e8ec;padding-block:32px}footer .in{display:fl
 <script src="houses2.js"></script>
 <script src="redstone.js"></script>
 <script src="redstone2.js"></script>
+<script src="redstone3.js"></script>
 <script src="view.js"></script>
 <script src="app.js"></script>
 </body></html>
