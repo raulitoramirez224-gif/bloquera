@@ -1,0 +1,88 @@
+{
+const $=i=>document.getElementById(i),KEY='bloquera1',nf=n=>n.toLocaleString('es');
+let S={id:'victoriana',layers:{},done:{},favs:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// ---- Texturas 16 × 16
+const shade=(h,f)=>'rgb('+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(h.substr(i,2),16)*f|0)))+')';
+const TEX={};
+const tex=(kind,[a,b],top)=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');let s=a.charCodeAt(2)*77+a.charCodeAt(4)*13+7;const r=()=>(s=s*16807%2147483647)/2147483647,px=(i,j,col)=>{x.fillStyle=col;x.fillRect(i,j,1,1)};
+for(let j=0;j<16;j++)for(let i=0;i<16;i++){const n=.93+r()*.14;let f=n,col=a;
+if(kind=='flat')f=.98+r()*.04;
+if(kind=='noise')f=.88+r()*.22;
+if(kind=='water')f=(j+(i>>2))%5==0?1.25:.96+r()*.06;
+if(kind=='planks')f=j%4==3||(i==(j>>2)%2*8+3)?.72:n;
+if(kind=='log')f=i%4==0?.7:i%4==2?1.12:n;
+if(kind=='cobble')f=(i+(j>>2)*3)%6==0||j%4==0?.7:n+(((i+(j>>2)*3)/6|0)%2)*.12;
+if(kind=='brick'&&(j%4==3||(i+(j>>2)%2*4)%8==7)){col=b||a;f=b?1:.75}
+if(kind=='leaf'){f=.7+r()*.55;if(r()<.1)continue}
+if(kind=='grass'){f=.86+r()*.26;if(!top&&j>3+r()*2)col=b}
+if(kind=='glass'){const e=!i||!j||i==15||j==15;if(!e&&!((i+j==11||i+j==12)&&i>2&&j>2))continue;f=e?.86:1.1}
+if(kind=='wheat'){if(i%4==3||j<2+(i*7%5))continue;f=j<8?1.1:.85}
+if(kind=='flower'){const h=Math.hypot(i-7.5,j-5)<3.2;if(!h&&!(j>7&&(i==7||i==8)))continue;if(!h)col='#3f7f2c'}
+px(i,j,shade(col,f))}return c};
+for(const k in BLOCKS){const[, ,kind,col]=BLOCKS[k];TEX[k]={side:tex(kind,col),top:tex(kind,col,1)};TEX[k].url=TEX[k].side.toDataURL()}
+$('logo').src=TEX.grass.url;$('sg').style.backgroundImage=`url(${TEX.grass.url})`;$('sd').style.backgroundImage=`url(${TEX.cobble.url})`;$('sb').style.backgroundImage=`url(${tex('cobble',['#3a3c41']).toDataURL()})`;
+// ---- 3D
+const G=makeView($('gl'),TEX);if(!G){$('no3d').hidden=false;document.querySelector('.cam').hidden=document.querySelector('.fx').hidden=true}
+const PIC={};
+// ---- Guía
+let B=BUILDS.find(b=>b.id==location.hash.slice(1))||BUILDS.find(b=>b.id==S.id)||BUILDS[0],lay=1,solo=false,mLay=false,timer=0;
+const tally=v=>{const c={};v.forEach(p=>{const[k,w]=p[3].split('@');if(w=='u'||p[3]=='bed@h')return;c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+const stacks=n=>{const s=n/64|0,r=n%64;return s?`${s} × 64${r?' + '+r:''}`:''};
+const mats=()=>tally(mLay?B.v.filter(p=>p[1]==lay-1):B.v);
+const drawMat=()=>{const d=S.done[B.id]||[];$('mat').innerHTML=mats().map(([k,n])=>`<li><label><input type="checkbox" data-k="${k}" ${d.includes(k)?'checked':''}><img src="${TEX[k].url}" alt=""><span>${BLOCKS[k][0]}</span><span>${nf(n)}<small>${stacks(n)}</small></span></label></li>`).join('')};
+const cell=32,drawPlan=()=>{const c=$('plan'),w=B.X[1]-B.X[0]+1,h=B.Z[1]-B.Z[0]+1;c.width=w*cell;c.height=h*cell;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+for(const now of[0,1]){if(now){x.globalAlpha=.78;x.fillStyle=getComputedStyle(document.querySelector('.work')).backgroundColor;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1}for(const p of B.v)if(now?p[1]==lay-1:p[1]<lay-1){const s=BLOCKS[p[3]][4],i=s=='f'||s=='l'?8:0;x.drawImage(TEX[p[3]].top,(p[0]-B.X[0])*cell+i,(p[2]-B.Z[0])*cell+i,cell-2*i,cell-2*i)}}
+x.globalAlpha=.28;x.strokeStyle='#000';x.lineWidth=1;x.beginPath();for(let i=0;i<=w;i++){x.moveTo(i*cell+.5,0);x.lineTo(i*cell+.5,c.height)}for(let i=0;i<=h;i++){x.moveTo(0,i*cell+.5);x.lineTo(c.width,i*cell+.5)}x.stroke()};
+const HINT='Toca una casilla para saber qué bloque lleva. En tenue, lo que ya está debajo. El borde inferior es la fachada.';
+const show=()=>{$('range').max=B.h;$('range').value=lay;$('lay').textContent=`Capa ${lay} de ${B.h}`;const n=B.v.filter(p=>p[1]==lay-1).length;$('pt').textContent=`${B.name}, capa ${lay}: ${nf(n)} ${n==1?'bloque':'bloques'}`;$('prev').disabled=lay<2;$('next').textContent=lay<B.h?'Siguiente':'Ir a la capa 1';$('hint').textContent=HINT;if(G){G.fill(B,lay,solo);G.draw()}drawPlan();drawMat();S.id=B.id;S.layers[B.id]=lay;save()};
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Reproducir'};
+const go=n=>{lay=Math.max(1,Math.min(B.h,n));show()};
+const open=(id,scroll)=>{stop();B=BUILDS.find(b=>b.id==id)||BUILDS[0];lay=Math.min(S.layers[B.id]||B.h,B.h);$('name').textContent=B.name;$('meta').textContent=`${B.dif}, ${nf(B.n)} bloques, ${B.size}`;if(G)G.fit();show();if(scroll){try{history.replaceState(null,'','#'+B.id)}catch{}scrollTo(0,0)}};
+$('range').oninput=e=>{stop();go(+e.target.value)};$('prev').onclick=()=>{stop();go(lay-1)};$('next').onclick=()=>{stop();go(lay<B.h?lay+1:1)};
+$('solo').onclick=e=>{solo=!solo;e.target.setAttribute('aria-pressed',solo);show()};
+$('play').onclick=()=>{if(timer)return stop();if(lay>=B.h)go(1);$('play').textContent='Pausar';timer=setInterval(()=>{go(lay+1);if(lay>=B.h)stop()},650)};
+const setM=v=>{mLay=v;$('mLay').setAttribute('aria-pressed',v);$('mAll').setAttribute('aria-pressed',!v);drawMat()};$('mAll').onclick=()=>setM(false);$('mLay').onclick=()=>setM(true);
+$('mat').onchange=e=>{const k=e.target.dataset.k,d=new Set(S.done[B.id]);e.target.checked?d.add(k):d.delete(k);S.done[B.id]=[...d];save()};
+const at=e=>{const c=$('plan'),r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),x=Math.floor((e.clientX-r.left)/s/cell),z=Math.floor((e.clientY-r.top)/s/cell),p=B.v.find(p=>p[1]==lay-1&&p[0]-B.X[0]==x&&p[2]-B.Z[0]==z);$('hint').textContent=x*cell>=c.width||z*cell>=c.height||x<0||z<0?HINT:`Columna ${x+1}, fila ${z+1}: ${p?BLOCKS[p[3]][0]:'vacío'}`};
+$('plan').onpointermove=at;$('plan').onpointerdown=at;
+const commands=()=>{const out=[],o=B.v,c=(x,y,z)=>`~${x-B.X[0]+2} ~${y-1} ~${z-B.Z[0]+2}`;for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][3]==o[i][3]&&o[j+1][1]==o[i][1]&&o[j+1][2]==o[i][2]&&o[j+1][0]==o[j][0]+1)j++;const[a,y,z,k]=o[i],id='minecraft:'+BLOCKS[k][1];out.push(j>i?`fill ${c(a,y,z)} ${c(o[j][0],y,z)} ${id}`:`setblock ${c(a,y,z)} ${id}`);i=j+1}return out.join('\n')};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('cpS').textContent=ok}catch{$('cpS').textContent='El navegador no dejó copiar'}setTimeout(()=>$('cpS').textContent='',3000)};
+$('cpM').onclick=()=>copy(`${B.name}${mLay?', capa '+lay:''}\n`+mats().map(([k,n])=>`${n} ${BLOCKS[k][0]}`).join('\n'),'Lista copiada');$('cpC').onclick=()=>copy(commands(),'Comandos copiados');
+// ---- Giro y zoom
+const cv=$('gl'),pts=new Map();let gap=0;
+cv.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;try{cv.setPointerCapture(e.pointerId)}catch{}};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==1)G.turn(-dx*.008,dy*.006);else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)G.zoom(d/gap);gap=d}};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey||!G)return;e.preventDefault();G.zoom(e.deltaY<0?1.1:.9)},{passive:false});
+$('zin').onclick=()=>G.zoom(1.25);$('zout').onclick=()=>G.zoom(.8);$('rl').onclick=()=>G.turn(-.5,0);$('rr').onclick=()=>G.turn(.5,0);
+// ---- Hora del día y shaders
+const night=()=>getComputedStyle(document.documentElement).colorScheme=='dark'||(document.documentElement.dataset.theme!='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
+const setFx=()=>{const h=S.hour||(night()?'noche':'dia'),on=S.fx!==false;$('inicio').dataset.h=h;document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hour==h));$('fx').setAttribute('aria-pressed',on);if(G){G.hour(h);G.fx(on)}};
+document.querySelector('.fx').onclick=e=>{const h=e.target.dataset.hour;if(h)S.hour=h;else if(e.target.id=='fx')S.fx=S.fx===false;else return;save();setFx()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setFx);const mo=new MutationObserver(setFx);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// ---- Catálogo
+let cat='Todas',onlyFav=false;const cats=['Todas',...new Set(BUILDS.map(b=>b.cat))],norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const words=new Map(BUILDS.map(b=>[b.id,norm([b.name,b.cat,...tally(b.v).map(([k])=>BLOCKS[k][0])].join(' '))]));
+const pic=b=>`<span class="pic" data-pic="${b.id}">${PIC[b.id]?`<img src="${PIC[b.id]}" alt="">`:''}</span>`;
+// Las miniaturas se generan de una en una para no frenar la carga
+const paint=()=>{const b=BUILDS.find(b=>!PIC[b.id]);if(!b||!G)return;PIC[b.id]=G.thumb(b);document.querySelectorAll(`[data-pic="${b.id}"]`).forEach(e=>e.innerHTML=`<img src="${PIC[b.id]}" alt="">`);setTimeout(paint,30)};
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12V7l3-3h3l2 2 2-2h3l3 3v5z"/></svg>';
+const list=()=>{$('cats').innerHTML=cats.map(c=>`<button data-c="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');const q=norm($('q').value.trim()),d=$('dif').value,s=$('sort').value;let r=BUILDS.filter(b=>(cat=='Todas'||b.cat==cat)&&(!d||b.dif==d)&&(!onlyFav||S.favs.includes(b.id))&&words.get(b.id).includes(q));if(s)r.sort((a,b)=>s=='up'?a.n-b.n:b.n-a.n);
+$('count').textContent=`${r.length} de ${BUILDS.length} construcciones`;$('grid').innerHTML=r.map(b=>`<article class="b"><button data-open="${b.id}">${pic(b)}<span class="tx"><b>${b.name}</b><span>${b.cat}, ${b.dif.toLowerCase()}, ${nf(b.n)} bloques</span></span></button><button class="fav" data-fav="${b.id}" aria-label="Favorita: ${b.name}" aria-pressed="${S.favs.includes(b.id)}">${heart}</button></article>`).join('')||'<p>Nada coincide. Prueba con otra palabra o quita algún filtro.</p>'};
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;list();document.querySelector(`[data-c="${c}"]`).focus()}};$('q').oninput=$('dif').onchange=$('sort').onchange=list;
+$('fav').onclick=e=>{onlyFav=!onlyFav;e.target.setAttribute('aria-pressed',onlyFav);list()};$('rnd').onclick=()=>{const o=BUILDS.filter(b=>b!=B);open(o[Math.random()*o.length|0].id,1)};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),f=e.target.closest('[data-fav]');if(o)open(o.dataset.open,1);if(f){const i=f.dataset.fav;S.favs=S.favs.includes(i)?S.favs.filter(x=>x!=i):[...S.favs,i];save();list();document.querySelector(`[data-fav="${i}"]`)?.focus()}});
+// ---- Quiz
+const Q=[['bio','¿Dónde está tu base?',[['bosque','En el bosque'],['llanura','En la llanura'],['agua','Junto al agua'],['extremo','Desierto o nieve']]],['mood','¿Qué buscas?',[['acogedor','Un hogar'],['imponente','Algo imponente'],['útil','Algo útil']]],['dif','¿Cuánto trabajo quieres?',[['Fácil','Poco'],['Media','Bastante'],['Difícil','Mucho'],['Experto','Un gran proyecto']]]];
+$('qz').innerHTML=Q.map(([k,t,o],i)=>`<fieldset><legend>${t}</legend><div class="row">${o.map(([v,l],j)=>`<label class="chip"><input type="radio" name="${k}" id="z-${i}-${j}" value="${v}" ${j?'':'checked'}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('');
+const answer=()=>{const f=new FormData($('qz')),W={bio:5,mood:2.5},R=['Fácil','Media','Difícil','Experto'],far=b=>3-1.5*Math.abs(R.indexOf(b.dif)-R.indexOf(f.get('dif'))),b=BUILDS.map(b=>[Q.reduce((s,[k])=>s+(k=='dif'?far(b):b[k]==f.get(k)?W[k]:0),0),b]).sort((a,b)=>b[0]-a[0])[0][1];$('res').innerHTML=`${pic(b)}<div class="tx"><h3>Prueba con: ${b.name}</h3><p>${b.dif}, ${nf(b.n)} bloques, ${b.size}</p><button class="go" data-open="${b.id}">Abrir la guía</button></div>`};
+$('qz').onchange=answer;$('qz').onsubmit=e=>e.preventDefault();
+const boot=d=>{if(d?.q!=null){$('q').value=d.q;$('dif').value=d.dif;$('sort').value=d.sort;cat=d.cat;onlyFav=d.onlyFav;$('fav').setAttribute('aria-pressed',onlyFav);(d.z||[]).forEach(i=>{if($(i))$(i).checked=true})}open(d?.id||B.id);setFx();list();answer()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:B.id,q:$('q').value,dif:$('dif').value,sort:$('sort').value,cat,onlyFav,z:[...document.querySelectorAll('#qz :checked')].map(e=>e.id)}));
+boot(hot?.data);hot?.ready?.(d=>d?.q!=null&&boot(d));
+setTimeout(paint,60);
+addEventListener('hashchange',()=>{const b=BUILDS.find(b=>b.id==location.hash.slice(1));if(b)open(b.id)});
+if(G){const ro=new ResizeObserver(()=>G.fit());ro.observe($('gl').parentNode)}
+}

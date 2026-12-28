@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Bloquera: guías 3D para construir capa a capa</title>
+<meta name="description" content="22 construcciones de bloques con guía 3D capa a capa, plano de cada capa, lista de materiales y comandos para Minecraft Java. Gratis y sin registro.">
+<link rel="canonical" href="https://raulitoramirez224-gif.github.io/bloquera/"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website"><meta property="og:url" content="https://raulitoramirez224-gif.github.io/bloquera/"><meta property="og:title" content="Bloquera: guías 3D para construir capa a capa"><meta property="og:description" content="Gira el modelo, sube de capa y coloca cada bloque donde toca."><meta property="og:image" content="https://raulitoramirez224-gif.github.io/bloquera/portada.jpg"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="lib/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Rubik;src:url(lib/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--sky:light-dark(#8fd3ff,#0b1838);--low:light-dark(#e2f5ff,#2b4377);--ink:light-dark(#10243b,#eef5ff);--card:light-dark(#fff,#182747);--line:light-dark(#10243b2e,#ffffff33);--hot:#d8370f;--dirt:light-dark(#6a4630,#38261b);--stone:light-dark(#474c57,#23262d);--paper:light-dark(#fff8ee,#251a13);--pink:light-dark(#2b1a10,#fbeee0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--stone);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:800}h3{font-size:18px;line-height:1.2}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+a{color:inherit}button,select,input{font:inherit;color:inherit}
+button,select,input[type=search]{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:8px;padding:0 14px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px;box-shadow:0 0 0 2px #10243b}
+.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}[aria-pressed=true]{background:var(--ink);color:var(--sky);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sky{background:linear-gradient(var(--sky),var(--low))}
+header{display:flex;align-items:center;gap:20px;padding-block:14px}header b{font-size:22px;font-weight:800;margin-right:auto;display:flex;gap:10px;align-items:center}header a{text-decoration:none;font-weight:500;padding:10px 0}header a:hover{text-decoration:underline}
+header img{width:30px;height:30px;image-rendering:pixelated;border-radius:4px}
+.hero{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:24px;padding-bottom:24px}
+.intro{padding-top:20px}.intro p{margin-top:12px;max-width:38ch}
+.view{grid-column:2;grid-row:1/3;position:relative;height:clamp(440px,68vh,680px)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}#gl:active{cursor:grabbing}
+.cam{position:absolute;right:0;top:12px;display:grid;gap:8px}.cam button{width:44px;padding:0;font-size:20px;line-height:1}
+.fx{position:absolute;left:0;top:12px;right:52px;gap:6px}.fx button{padding:0 12px}
+#inicio[data-h=dia]{color-scheme:light}#inicio[data-h=noche]{color-scheme:dark}#inicio[data-h=tarde]{color-scheme:dark;--sky:#43306b;--low:#ff9d6b;background:linear-gradient(#43306b,#6b3f74 45%,#ff9d6b)}
+#inicio{color:var(--ink)}#inicio[data-h=noche]{background:radial-gradient(1.5px 1.5px at 30px 40px,#fff,#0000),radial-gradient(1px 1px at 130px 90px,#fffc,#0000),radial-gradient(1.5px 1.5px at 210px 20px,#fffa,#0000),radial-gradient(1px 1px at 80px 170px,#fff9,#0000),linear-gradient(var(--sky),var(--low));background-size:260px 200px,260px 200px,260px 200px,260px 200px,100% 100%}
+#no3d{position:absolute;inset:35% 10% auto;text-align:center}
+.ctl{align-self:end;background:var(--card);border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 6px 0 #10243b33}
+.ctl h2{font-size:24px}.ctl .big{font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+button:disabled{opacity:.45;cursor:default}input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strip{height:40px;background-size:40px 40px;image-rendering:pixelated}
+#sg{background-color:#5b9a3c}#sd{background-color:#777}#sb{background-color:#222}
+.work{background:var(--paper);color:var(--pink);padding-block:36px 48px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:20px}
+.cols>div{display:flex;flex-direction:column;gap:14px}.work button,.work .mat{background:transparent}.work [aria-pressed=true]{background:var(--pink);color:var(--paper);border-color:var(--pink)}.work button{border-color:color-mix(in srgb,var(--pink) 35%,transparent)}
+#plan{width:100%;max-height:540px;object-fit:contain;object-position:left top;image-rendering:pixelated;display:block}
+#hint{min-height:24px}
+.mat{list-style:none;margin:0;padding:0}.mat label{display:grid;grid-template-columns:24px 34px 1fr auto;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--pink) 20%,transparent);cursor:pointer}
+.mat img{width:34px;height:34px;image-rendering:pixelated}.mat input{width:20px;height:20px;accent-color:var(--hot)}.mat span:last-child{text-align:right;font-variant-numeric:tabular-nums}.mat small{display:block;font-size:13px}.mat :checked~span{text-decoration:line-through;opacity:.65}
+.dirt{background:var(--dirt);color:#fff;padding-block:44px 56px}
+.dirt .top{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.dirt .bar{color:var(--ink);margin-bottom:12px}.dirt .bar input{flex:1 1 220px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.b{position:relative;background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 6px 0 #0004}
+.b>button:first-child{all:unset;display:block;width:100%;cursor:pointer}.b>button:first-child:focus-visible{outline:4px solid #ffd23f;outline-offset:-4px}
+.b .pic{aspect-ratio:4/3;background:linear-gradient(var(--sky),var(--low));display:block}.b .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.b .tx{display:block;padding:14px 16px 16px}.b .tx b{display:block;font-size:19px}.b .tx span{font-size:14px}
+.fav{position:absolute;right:10px;top:10px;width:44px;padding:0;display:grid;place-items:center}.fav svg{width:22px;fill:none;stroke:currentColor;stroke-width:2}.fav[aria-pressed=true]{background:var(--card);color:var(--hot);border-color:var(--hot)}.fav[aria-pressed=true] svg{fill:currentColor}
+.stone{background:var(--stone);color:#fff;padding-block:44px 56px}
+.quiz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.chip span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #ffffff66;border-radius:8px}.chip :checked+span{background:#fff;color:#22262e;border-color:#fff}.chip :focus-visible+span{outline:3px solid #ffd23f;outline-offset:2px}
+#res{background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden}#res .pic{background:linear-gradient(var(--sky),var(--low));aspect-ratio:16/10}#res img{width:100%;height:100%;object-fit:contain;display:block}#res .tx{padding:18px;display:grid;gap:10px}
+.faq{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 40px}details{border-bottom:1px solid #ffffff40}summary{cursor:pointer;font-weight:700;padding:14px 0;font-size:18px}details p{padding-bottom:16px;max-width:66ch}
+footer{background:#15171b;color:#e6e8ec;padding-block:32px}footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:62ch;font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.view{grid-column:1;grid-row:auto;height:min(92vw,400px)}.intro{padding-top:4px}.cols,.quiz,.faq{grid-template-columns:minmax(0,1fr)}header{gap:16px}}
+@media(max-width:480px){header a:nth-of-type(n+3){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="sky" id="inicio"><div class="in">
+<header><b><img id="logo" alt="">Bloquera</b><a href="#catalogo">Catálogo</a><a href="#quiz">Quiz</a><a href="#ayuda">Ayuda</a></header>
+<main class="hero">
+<div class="intro"><h1>Construye en 3D, capa a capa</h1><p>Gira el modelo, sube de capa y coloca cada bloque donde toca.</p></div>
+<div class="view"><canvas id="gl" aria-label="Modelo 3D de la construcción elegida. Arrastra para girarlo."></canvas><p id="no3d" hidden>Tu navegador no puede mostrar el modelo 3D. El plano por capas y los materiales sí funcionan, justo debajo.</p>
+<div class="fx row"><button data-hour="dia">Día</button><button data-hour="tarde">Atardecer</button><button data-hour="noche">Noche</button><button id="fx">Shaders</button></div>
+<div class="cam"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="rl" aria-label="Girar a la izquierda">↺</button><button id="rr" aria-label="Girar a la derecha">↻</button></div></div>
+<section class="ctl" aria-label="Controles de la guía"><div><h2 id="name"></h2><p id="meta"></p></div>
+<div><span class="big" id="lay" aria-live="polite"></span><input type="range" id="range" min="1" value="1" aria-label="Capa"></div>
+<div class="step"><button id="prev">Anterior</button><button id="next" class="go">Siguiente</button><button id="play">Reproducir</button><button id="solo" aria-pressed="false">Solo esta capa</button></div></section>
+</main></div></div>
+<div class="strip" id="sg"></div>
+<section class="work"><div class="in"><h2>Plano y materiales</h2><div class="cols">
+<div><h3 id="pt"></h3><canvas id="plan" aria-label="Plano de la capa visto desde arriba"></canvas><p id="hint"></p></div>
+<div><div class="row"><button id="mAll" aria-pressed="true">Toda la construcción</button><button id="mLay" aria-pressed="false">Esta capa</button></div><ul class="mat" id="mat"></ul><div class="row"><button id="cpM">Copiar lista</button><button id="cpC">Copiar comandos</button><span id="cpS" role="status"></span></div></div>
+</div></div></section>
+<section class="dirt" id="catalogo"><div class="in"><div class="top"><h2>Elige qué construir</h2><span id="count" role="status"></span></div>
+<div class="row bar"><input type="search" id="q" placeholder="Buscar por nombre o bloque" aria-label="Buscar"><select id="dif" aria-label="Dificultad"><option value="">Cualquier dificultad</option><option>Fácil</option><option>Media</option><option>Difícil</option><option>Experto</option></select><select id="sort" aria-label="Orden"><option value="">Orden del catálogo</option><option value="up">Menos bloques primero</option><option value="down">Más bloques primero</option></select><button id="fav" aria-pressed="false">Favoritas</button><button id="rnd">Al azar</button></div>
+<div class="row bar" id="cats"></div><div id="grid"></div></div></section>
+<div class="strip" id="sd"></div>
+<section class="stone"><div class="in"><div class="quiz" id="quiz"><div><h2>¿No sabes cuál hacer?</h2><form id="qz"></form></div><div id="res" aria-live="polite"></div></div>
+<div class="faq" id="ayuda"><h2>Ayuda</h2><div>
+<details open><summary>¿Cómo sigo una guía?</summary><p>Empieza en la capa 1, que es el suelo. Copia el plano en tu mundo, pulsa Siguiente y repite. La capa actual se ve con todo su color y las anteriores algo más oscuras. Tu capa se guarda en este navegador.</p></details>
+<details><summary>¿Para qué sirven los comandos?</summary><p>Son órdenes fill y setblock de Minecraft Java. Pégalas en un archivo .mcfunction de un paquete de datos y la construcción aparecerá junto a ti. Pruébalo antes en una copia de tu mundo, porque sustituye los bloques que haya en ese lugar.</p></details>
+<details><summary>¿Y en Bedrock?</summary><p>El plano y la lista de materiales sirven igual. Los comandos están escritos para Java y algunos nombres de bloque cambian en Bedrock.</p></details>
+<details><summary>El modelo va lento, ¿qué hago?</summary><p>Pulsa Shaders para quitar las sombras, los reflejos y el movimiento. Las guías funcionan igual.</p></details>
+<details><summary>¿Cómo muevo el modelo?</summary><p>Arrastra para girar. Para acercarte usa los botones, pellizca con dos dedos o usa la rueda del ratón con Ctrl pulsado.</p></details></div></div></div></section>
+<div class="strip" id="sb"></div>
+<footer><div class="in"><b>Bloquera</b><p>Construcciones y texturas propias, generadas por código. Proyecto independiente, sin relación con Mojang Studios ni Microsoft. Minecraft es una marca de Mojang Studios.</p></div></footer>
+<script src="lib/three.min.js"></script>
+<script src="builds.js"></script>
+<script src="houses.js"></script>
+<script src="houses2.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body></html>
