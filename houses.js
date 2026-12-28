@@ -29,7 +29,7 @@ const plus=g=>Object.assign(g,{
  // Ventanas en la fachada (+z) y en el lateral (+x), con contraventanas
  wz(x0,x1,y0,y1,z,sh){g.box(x0,y0,z,x1,y1,z,'glass');if(sh)for(let y=y0;y<=y1;y++){g.s(x0-1,y,z+1,'shut@s');g.s(x1+1,y,z+1,'shut@s')}},
  wx(z0,z1,y0,y1,x,sh){g.box(x,y0,z0,x,y1,z1,'glass');if(sh)for(let y=y0;y<=y1;y++){g.s(x+1,y,z0-1,'shut@e');g.s(x+1,y,z1+1,'shut@e')}},
- tree(x,z,h,r,leaf='leaf',lg='log'){g.box(x,1,z,x,h,z,lg);g.blob(x,h+1,z,r,leaf)},plant(k,...p){for(const[x,z]of p)if(!g.has(x,1,z))g.s(x,1,z,k)}});
+ tree(){},plant(){}});
 
 globalThis.HOUSE={plus,stair};
 const H=[
@@ -79,7 +79,7 @@ const H=[
  g.disc(23,19,1,0,'cobble');for(let x=22;x<=24;x++)for(let z=18;z<=20;z++)g.s(x,1,z,x==23&&z==19?'water':'cobble');for(const x of[22,24])g.box(x,2,19,x,3,19,'fence');g.box(22,4,18,24,4,20,'dslab');
  g.box(14,0,22,20,0,24,'farm');g.box(17,0,22,17,0,24,'water');for(let x=14;x<=20;x++)for(let z=22;z<=24;z++)if(x!=17)g.s(x,1,z,'wheat');
  g.tree(27,4,6,3);g.pine(1,20,7);g.pine(28,18,6);g.plant('flower',[5,17],[14,18],[6,19],[12,18]);g.plant('corn',[4,18],[7,20],[13,19],[26,23]);g.s(8,1,24,'fence');g.s(8,2,24,'lamp');g.s(11,1,24,'fence');g.s(11,2,24,'lamp')}],
-['japonesa','Casa japonesa con jardín','bosque','acogedor',g=>{
+['japonesa','Casa japonesa','bosque','acogedor',g=>{
  g.box(0,0,0,30,0,26,'grass');g.box(4,0,17,27,0,25,'moss');
  g.box(3,1,3,22,1,16,'spruce');g.box(3,1,3,22,1,3,'stone');for(const x of[3,8,13,18,22])for(const z of[3,16])g.s(x,1,z,'stone');
  g.wall(5,2,5,20,5,14,'calc','dlog');for(const x of[9,12,16])g.box(x,2,14,x,5,14,'dlog');for(const z of[8,11])g.box(20,2,z,20,5,z,'dlog');
