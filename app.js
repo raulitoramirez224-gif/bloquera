@@ -6,7 +6,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // ---- Texturas 16 × 16
 const shade=(h,f)=>'rgb('+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(h.substr(i,2),16)*f|0)))+')';
 const TEX={};
-const tex=(kind,[a,b],top)=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');let s=a.charCodeAt(2)*77+a.charCodeAt(4)*13+7;const r=()=>(s=s*16807%2147483647)/2147483647,px=(i,j,col)=>{x.fillStyle=col;x.fillRect(i,j,1,1)};
+const ICON={
+piston:p=>{p('#77797e',1,1,10,14);p('#b8905a',11,1,2,14);p('#7dbb62',13,2,2,12)},piston0:p=>{p('#77797e',1,1,10,14);p('#b8905a',11,1,4,14)},
+rep:p=>{p('#a3a5aa',1,1,14,14);p('#7a1810',3,7,10,2);p('#ff5a30',4,6,3,4);p('#ff5a30',10,6,3,4)},lever:p=>{p('#77797e',4,10,8,5);p('#7a5a35',7,2,2,8)},
+obs:p=>{p('#77797e',1,1,14,14);p('#3b3d42',11,3,3,10);p('#ff5a30',2,6,2,4)},hop:p=>{p('#4b4d53',1,1,14,14);p('#26272b',4,4,8,8);p('#8a8d95',12,6,3,4)},
+torch:p=>{p('#7a5a35',7,6,2,9);p('#ff5a30',6,3,4,4)},plate:p=>{p('#a3a5aa',2,2,12,12);p('#8b8d92',3,3,10,10)},chest:p=>{p('#a06a2c',1,1,14,14);p('#5f3d17',1,6,14,1);p('#d9dbdc',7,5,2,4)},sens:p=>{p('#a3a5aa',0,0,16,16);p('#3b3d42',2,2,12,12);p('#7f8bb0',4,4,3,3);p('#7f8bb0',9,9,3,3)},
+dust:(p,m,c='#a3160c')=>{p(c,6,6,4,4);if(m===''){p(c,3,4,2,2);p(c,11,5,2,2);p(c,4,10,2,2);p(c,10,11,2,2)}else{if(m&1)p(c,7,0,2,7);if(m&2)p(c,9,7,7,2);if(m&4)p(c,7,9,2,7);if(m&8)p(c,0,7,7,2)}},dust1:(p,m)=>ICON.dust(p,m,'#ff2a12')};
+const tex=(kind,[a,b],top)=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');if(kind=='icon'){const t={s:1,w:2,n:3,u:3,d:1}[b]||0;x.translate(8,8);x.rotate(t*Math.PI/2);x.translate(-8,-8);ICON[a]((col,...q)=>{x.fillStyle=col;x.fillRect(...q)},b);return c}let s=a.charCodeAt(2)*77+a.charCodeAt(4)*13+7;const r=()=>(s=s*16807%2147483647)/2147483647,px=(i,j,col)=>{x.fillStyle=col;x.fillRect(i,j,1,1)};
 for(let j=0;j<16;j++)for(let i=0;i<16;i++){const n=.93+r()*.14;let f=n,col=a;
 if(kind=='flat')f=.98+r()*.04;
 if(kind=='noise')f=.88+r()*.22;
@@ -27,8 +33,8 @@ $('logo').src=TEX.grass.url;$('sg').style.backgroundImage=`url(${TEX.grass.url})
 const G=makeView($('gl'),TEX);if(!G){$('no3d').hidden=false;document.querySelector('.cam').hidden=document.querySelector('.fx').hidden=true}
 const PIC={};
 // ---- Guía
-let B=BUILDS.find(b=>b.id==location.hash.slice(1))||BUILDS.find(b=>b.id==S.id)||BUILDS[0],lay=1,solo=false,mLay=false,timer=0;
-const tally=v=>{const c={};v.forEach(p=>{const[k,w]=p[3].split('@');if(w=='u'||p[3]=='bed@h')return;c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+let B=BUILDS.find(b=>b.id==location.hash.slice(1))||BUILDS.find(b=>b.id==S.id)||BUILDS[0],lay=1,solo=false,mLay=false,timer=0,sim=null,live=null,on=[],busy=0,cut=null,force='';
+const tally=v=>{const c={};v.forEach(p=>{let[k,w]=p[3].split('@');k=ALIAS[k]??k;if(!k||w=='u'||p[3]=='bed@h')return;c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
 const stacks=n=>{const s=n/64|0,r=n%64;return s?`${s} × 64${r?' + '+r:''}`:''};
 const mats=()=>tally(mLay?B.v.filter(p=>p[1]==lay-1):B.v);
 const drawMat=()=>{const d=S.done[B.id]||[];$('mat').innerHTML=mats().map(([k,n])=>`<li><label><input type="checkbox" data-k="${k}" ${d.includes(k)?'checked':''}><img src="${TEX[k].url}" alt=""><span>${BLOCKS[k][0]}</span><span>${nf(n)}<small>${stacks(n)}</small></span></label></li>`).join('')};
@@ -36,10 +42,18 @@ const cell=32,drawPlan=()=>{const c=$('plan'),w=B.X[1]-B.X[0]+1,h=B.Z[1]-B.Z[0]+
 for(const now of[0,1]){if(now){x.globalAlpha=.78;x.fillStyle=getComputedStyle(document.querySelector('.work')).backgroundColor;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1}for(const p of B.v)if(now?p[1]==lay-1:p[1]<lay-1){const s=BLOCKS[p[3]][4],i=s=='f'||s=='l'?8:0;x.drawImage(TEX[p[3]].top,(p[0]-B.X[0])*cell+i,(p[2]-B.Z[0])*cell+i,cell-2*i,cell-2*i)}}
 x.globalAlpha=.28;x.strokeStyle='#000';x.lineWidth=1;x.beginPath();for(let i=0;i<=w;i++){x.moveTo(i*cell+.5,0);x.lineTo(i*cell+.5,c.height)}for(let i=0;i<=h;i++){x.moveTo(0,i*cell+.5);x.lineTo(c.width,i*cell+.5)}x.stroke()};
 const HINT='Toca una casilla para saber qué bloque lleva. En tenue, lo que ya está debajo. El borde inferior es la fachada.';
-const show=()=>{$('range').max=B.h;$('range').value=lay;$('lay').textContent=`Capa ${lay} de ${B.h}`;const n=B.v.filter(p=>p[1]==lay-1).length;$('pt').textContent=`${B.name}, capa ${lay}: ${nf(n)} ${n==1?'bloque':'bloques'}`;$('prev').disabled=lay<2;$('next').textContent=lay<B.h?'Siguiente':'Ir a la capa 1';$('hint').textContent=HINT;if(G){G.fill(B,lay,solo);G.draw()}drawPlan();drawMat();S.id=B.id;S.layers[B.id]=lay;save()};
+// ---- Redstone: el simulador mueve el modelo cuando se ve entero
+const model=()=>{if(!B.rs||lay<B.h||solo)return B;if(!live){sim=RS.sim(B.v);const f=sim.run();live=f?.at(-1)||B.v}return{...B,v:cut?live.filter(p=>p[1]<=cut[0]&&p[2]<=cut[1]):live}};
+const shown=b=>b.rs?{...b,v:b.live||=RS.sim(b.v).run()?.at(-1)||b.v}:b;
+const mech=()=>{const m=$('mech');m.hidden=!B.rs;$('note').textContent=B.note||'';$('note').hidden=!B.note;m.innerHTML=(B.rs||[]).map((r,i)=>`<button class="red" data-m="${i}">${on[i]?r.off:r.on}</button>`).join('')+(cut?'<button data-m="all">Ver entera</button>':'')};
+const reset=()=>{clearTimeout(busy);busy=0;sim=live=cut=null;force='';on=[]};
+const frames=(f,end)=>{const next=()=>{const v=f.shift();if(v){live=v;if(G){G.fill(model(),lay,solo);G.draw()}busy=setTimeout(next,240)}else{busy=0;end?.()}};next()};
+$('mech').onclick=e=>{const i=e.target.dataset.m;if(i=='all'){cut=null;if(G)G.look();show();return}const r=B.rs?.[i];if(!r||busy)return;stop();cut=r.cut||null;if(solo){solo=false;$('solo').setAttribute('aria-pressed',false)}if(G)G.look(r.cam);if(lay<B.h)go(B.h);else show();model();on[i]=!on[i];sim.input(on[i],r.act);if(r.night){force=on[i]?'noche':'dia';setFx()}
+ const f=[sim.out(),...(sim.run()||[])];if(r.once){const a=B;frames(f,()=>{busy=setTimeout(()=>{sim.input(0,r.act);frames([sim.out(),...(sim.run()||[])],()=>{busy=setTimeout(()=>{if(B!=a)return;const c=cut;reset();cut=c;show()},900)})},900)})}else frames(f);mech();document.querySelector(`[data-m="${i}"]`)?.focus()};
+const show=()=>{$('range').max=B.h;$('range').value=lay;$('lay').textContent=`Capa ${lay} de ${B.h}`;const n=B.v.filter(p=>p[1]==lay-1).length;$('pt').textContent=`${B.name}, capa ${lay}: ${nf(n)} ${n==1?'bloque':'bloques'}`;$('prev').disabled=lay<2;$('next').textContent=lay<B.h?'Siguiente':'Ir a la capa 1';$('hint').textContent=HINT;if(G){G.fill(model(),lay,solo);G.draw()}mech();drawPlan();drawMat();S.id=B.id;S.layers[B.id]=lay;save()};
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Reproducir'};
 const go=n=>{lay=Math.max(1,Math.min(B.h,n));show()};
-const open=(id,scroll)=>{stop();B=BUILDS.find(b=>b.id==id)||BUILDS[0];lay=Math.min(S.layers[B.id]||B.h,B.h);$('name').textContent=B.name;$('meta').textContent=`${B.dif}, ${nf(B.n)} bloques, ${B.size}`;if(G)G.fit();show();if(scroll){try{history.replaceState(null,'','#'+B.id)}catch{}scrollTo(0,0)}};
+const open=(id,scroll)=>{stop();reset();if(G)G.look();if($('fx').isConnected)setFx();B=BUILDS.find(b=>b.id==id)||BUILDS[0];lay=Math.min(S.layers[B.id]||B.h,B.h);$('name').textContent=B.name;$('meta').textContent=`${B.dif}, ${nf(B.n)} bloques, ${B.size}`;if(G)G.fit();show();if(scroll){try{history.replaceState(null,'','#'+B.id)}catch{}scrollTo(0,0)}};
 $('range').oninput=e=>{stop();go(+e.target.value)};$('prev').onclick=()=>{stop();go(lay-1)};$('next').onclick=()=>{stop();go(lay<B.h?lay+1:1)};
 $('solo').onclick=e=>{solo=!solo;e.target.setAttribute('aria-pressed',solo);show()};
 $('play').onclick=()=>{if(timer)return stop();if(lay>=B.h)go(1);$('play').textContent='Pausar';timer=setInterval(()=>{go(lay+1);if(lay>=B.h)stop()},650)};
@@ -47,7 +61,9 @@ const setM=v=>{mLay=v;$('mLay').setAttribute('aria-pressed',v);$('mAll').setAttr
 $('mat').onchange=e=>{const k=e.target.dataset.k,d=new Set(S.done[B.id]);e.target.checked?d.add(k):d.delete(k);S.done[B.id]=[...d];save()};
 const at=e=>{const c=$('plan'),r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),x=Math.floor((e.clientX-r.left)/s/cell),z=Math.floor((e.clientY-r.top)/s/cell),p=B.v.find(p=>p[1]==lay-1&&p[0]-B.X[0]==x&&p[2]-B.Z[0]==z);$('hint').textContent=x*cell>=c.width||z*cell>=c.height||x<0||z<0?HINT:`Columna ${x+1}, fila ${z+1}: ${p?BLOCKS[p[3]][0]:'vacío'}`};
 $('plan').onpointermove=at;$('plan').onpointerdown=at;
-const commands=()=>{const out=[],o=B.v,c=(x,y,z)=>`~${x-B.X[0]+2} ~${y-1} ~${z-B.Z[0]+2}`;for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][3]==o[i][3]&&o[j+1][1]==o[i][1]&&o[j+1][2]==o[i][2]&&o[j+1][0]==o[j][0]+1)j++;const[a,y,z,k]=o[i],id='minecraft:'+BLOCKS[k][1];out.push(j>i?`fill ${c(a,y,z)} ${c(o[j][0],y,z)} ${id}`:`setblock ${c(a,y,z)} ${id}`);i=j+1}return out.join('\n')};
+// Lo que se apoya en otro bloque se coloca al final
+const LATE=/^(dust|rt|rep|lev|plate|cane|flower|tulip|corn|wheat|door|rug|tatami|lamp$|lamp@|src|flow)/;
+const commands=()=>{const out=[],o=B.v,c=(x,y,z)=>`~${x-B.X[0]+2} ~${y-1} ~${z-B.Z[0]+2}`;for(const part of[o.filter(p=>!LATE.test(p[3])),o.filter(p=>LATE.test(p[3]))])for(let i=0,o=part;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][3]==o[i][3]&&o[j+1][1]==o[i][1]&&o[j+1][2]==o[i][2]&&o[j+1][0]==o[j][0]+1)j++;const[a,y,z,k]=o[i],id='minecraft:'+BLOCKS[k][1];out.push(j>i?`fill ${c(a,y,z)} ${c(o[j][0],y,z)} ${id}`:`setblock ${c(a,y,z)} ${id}`);i=j+1}return out.join('\n')};
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('cpS').textContent=ok}catch{$('cpS').textContent='El navegador no dejó copiar'}setTimeout(()=>$('cpS').textContent='',3000)};
 $('cpM').onclick=()=>copy(`${B.name}${mLay?', capa '+lay:''}\n`+mats().map(([k,n])=>`${n} ${BLOCKS[k][0]}`).join('\n'),'Lista copiada');$('cpC').onclick=()=>copy(commands(),'Comandos copiados');
 // ---- Giro y zoom
@@ -59,21 +75,22 @@ cv.addEventListener('wheel',e=>{if(!e.ctrlKey||!G)return;e.preventDefault();G.zo
 $('zin').onclick=()=>G.zoom(1.25);$('zout').onclick=()=>G.zoom(.8);$('rl').onclick=()=>G.turn(-.5,0);$('rr').onclick=()=>G.turn(.5,0);
 // ---- Hora del día y shaders
 const night=()=>getComputedStyle(document.documentElement).colorScheme=='dark'||(document.documentElement.dataset.theme!='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
-const setFx=()=>{const h=S.hour||(night()?'noche':'dia'),on=S.fx!==false;$('inicio').dataset.h=h;document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hour==h));$('fx').setAttribute('aria-pressed',on);if(G){G.hour(h);G.fx(on)}};
-document.querySelector('.fx').onclick=e=>{const h=e.target.dataset.hour;if(h)S.hour=h;else if(e.target.id=='fx')S.fx=S.fx===false;else return;save();setFx()};
+const setFx=()=>{const h=force||S.hour||(night()?'noche':'dia'),on=S.fx!==false;$('inicio').dataset.h=h;document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hour==h));$('fx').setAttribute('aria-pressed',on);if(G){G.hour(h);G.fx(on)}};
+document.querySelector('.fx').onclick=e=>{const h=e.target.dataset.hour;if(h){S.hour=h;force=''}else if(e.target.id=='fx')S.fx=S.fx===false;else return;save();setFx()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setFx);const mo=new MutationObserver(setFx);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // ---- Catálogo
 let cat='Todas',onlyFav=false;const cats=['Todas',...new Set(BUILDS.map(b=>b.cat))],norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const words=new Map(BUILDS.map(b=>[b.id,norm([b.name,b.cat,...tally(b.v).map(([k])=>BLOCKS[k][0])].join(' '))]));
 const pic=b=>`<span class="pic" data-pic="${b.id}">${PIC[b.id]?`<img src="${PIC[b.id]}" alt="">`:''}</span>`;
 // Las miniaturas se generan de una en una para no frenar la carga
-const paint=()=>{const b=BUILDS.find(b=>!PIC[b.id]);if(!b||!G)return;PIC[b.id]=G.thumb(b);document.querySelectorAll(`[data-pic="${b.id}"]`).forEach(e=>e.innerHTML=`<img src="${PIC[b.id]}" alt="">`);setTimeout(paint,30)};
+const paint=()=>{const b=BUILDS.find(b=>!PIC[b.id]);if(!b||!G)return;PIC[b.id]=G.thumb(shown(b));document.querySelectorAll(`[data-pic="${b.id}"]`).forEach(e=>e.innerHTML=`<img src="${PIC[b.id]}" alt="">`);setTimeout(paint,30)};
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12V7l3-3h3l2 2 2-2h3l3 3v5z"/></svg>';
 const list=()=>{$('cats').innerHTML=cats.map(c=>`<button data-c="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');const q=norm($('q').value.trim()),d=$('dif').value,s=$('sort').value;let r=BUILDS.filter(b=>(cat=='Todas'||b.cat==cat)&&(!d||b.dif==d)&&(!onlyFav||S.favs.includes(b.id))&&words.get(b.id).includes(q));if(s)r.sort((a,b)=>s=='up'?a.n-b.n:b.n-a.n);
 $('count').textContent=`${r.length} de ${BUILDS.length} construcciones`;$('grid').innerHTML=r.map(b=>`<article class="b"><button data-open="${b.id}">${pic(b)}<span class="tx"><b>${b.name}</b><span>${b.cat}, ${b.dif.toLowerCase()}, ${nf(b.n)} bloques</span></span></button><button class="fav" data-fav="${b.id}" aria-label="Favorita: ${b.name}" aria-pressed="${S.favs.includes(b.id)}">${heart}</button></article>`).join('')||'<p>Nada coincide. Prueba con otra palabra o quita algún filtro.</p>'};
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;list();document.querySelector(`[data-c="${c}"]`).focus()}};$('q').oninput=$('dif').onchange=$('sort').onchange=list;
 $('fav').onclick=e=>{onlyFav=!onlyFav;e.target.setAttribute('aria-pressed',onlyFav);list()};$('rnd').onclick=()=>{const o=BUILDS.filter(b=>b!=B);open(o[Math.random()*o.length|0].id,1)};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),f=e.target.closest('[data-fav]');if(o)open(o.dataset.open,1);if(f){const i=f.dataset.fav;S.favs=S.favs.includes(i)?S.favs.filter(x=>x!=i):[...S.favs,i];save();list();document.querySelector(`[data-fav="${i}"]`)?.focus()}});
+$('rsg').innerHTML=BUILDS.filter(b=>b.rs).reverse().map(b=>`<article class="b"><button data-open="${b.id}">${pic(b)}<span class="tx"><b>${b.name}</b><span>${b.note}</span><span class="sz">${b.dif}, ${nf(b.n)} bloques, ${b.size}</span></span></button></article>`).join('');
 // ---- Quiz
 const Q=[['bio','¿Dónde está tu base?',[['bosque','En el bosque'],['llanura','En la llanura'],['agua','Junto al agua'],['extremo','Desierto o nieve']]],['mood','¿Qué buscas?',[['acogedor','Un hogar'],['imponente','Algo imponente'],['útil','Algo útil']]],['dif','¿Cuánto trabajo quieres?',[['Fácil','Poco'],['Media','Bastante'],['Difícil','Mucho'],['Experto','Un gran proyecto']]]];
 $('qz').innerHTML=Q.map(([k,t,o],i)=>`<fieldset><legend>${t}</legend><div class="row">${o.map(([v,l],j)=>`<label class="chip"><input type="radio" name="${k}" id="z-${i}-${j}" value="${v}" ${j?'':'checked'}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('');
